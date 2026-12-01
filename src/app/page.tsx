@@ -1,14 +1,18 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { Sparkles, BookOpen, Shield, ExternalLink } from "lucide-react";
+import { Sparkles, BookOpen, Shield } from "lucide-react";
 import { GlimmerFallCrest } from "@/components/FactionSymbols";
 import { WelcomeTab } from "@/components/WelcomeTab";
 import { ChaptersTab } from "@/components/ChaptersTab";
 import { FactionsTab } from "@/components/FactionsTab";
 import { useOst } from "@/components/OstContext";
+import GlimmerFallLanding, {
+  NexusSwitcherButton,
+  type LaunchConfig,
+} from "@/components/GlimmerFallLanding";
 
 type TabId = "welcome" | "manga" | "factions";
 
@@ -23,8 +27,29 @@ const TABS: {
 ];
 
 export default function HomePage() {
+  const [showPortal, setShowPortal] = useState<boolean>(true);
   const [activeTab, setActiveTab] = useState<TabId>("welcome");
   const { playTrack } = useOst();
+
+  useEffect(() => {
+    try {
+      const p = new URLSearchParams(window.location.search);
+      if (p.get("autostart") === "1" || p.get("tab")) {
+        setShowPortal(false);
+      }
+    } catch {}
+  }, []);
+
+  const handleEnterFromPortal = (config: LaunchConfig) => {
+    if (config.audioEnabled) {
+      playTrack("shattered_realm", "Season 1 OST");
+    }
+    setShowPortal(false);
+  };
+
+  if (showPortal) {
+    return <GlimmerFallLanding siteId="manga" onEnterGame={handleEnterFromPortal} />;
+  }
 
   return (
     <div className="min-h-screen bg-[#05060b] text-slate-100 relative">
@@ -91,35 +116,9 @@ export default function HomePage() {
             </Link>
           </div>
 
-          {/* External Links */}
-          <div className="hidden md:flex items-center gap-4 text-xs text-slate-400">
-            <a
-              href="https://glimmerfalltcg.com"
-              target="_blank"
-              rel="noreferrer"
-              className="group flex flex-col items-end leading-tight hover:text-cyan-300 transition"
-            >
-              <span className="inline-flex items-center gap-1 font-semibold text-slate-200 group-hover:text-cyan-300">
-                GlimmerFallTCG.com <ExternalLink className="w-3 h-3" />
-              </span>
-              <span className="text-[10px] uppercase tracking-wider text-cyan-400/80">
-                Card Game
-              </span>
-            </a>
-            <span className="h-6 w-px bg-white/10" />
-            <a
-              href="https://glimmerfall.online"
-              target="_blank"
-              rel="noreferrer"
-              className="group flex flex-col items-end leading-tight hover:text-purple-300 transition"
-            >
-              <span className="inline-flex items-center gap-1 font-semibold text-slate-200 group-hover:text-purple-300">
-                GlimmerFall.Online <ExternalLink className="w-3 h-3" />
-              </span>
-              <span className="text-[10px] uppercase tracking-wider text-purple-400/80">
-                MMORPG
-              </span>
-            </a>
+          {/* Universe Network Switcher */}
+          <div className="flex items-center gap-2">
+            <NexusSwitcherButton currentSiteId="manga" />
           </div>
         </div>
       </header>

@@ -23,6 +23,7 @@ import { OST_TRACKS } from "@/data/universe";
 import { GlimmerFallCrest } from "./FactionSymbols";
 import { FeaturedCardsTray } from "./FeaturedCardsTray";
 import { useOst } from "./OstContext";
+import { NexusSwitcherButton, readUniverseControlMode } from "./GlimmerFallLanding";
 
 type ViewLayout = "single" | "spread" | "strip";
 
@@ -32,6 +33,16 @@ export function OldSchoolReader() {
   const [activeChapterId, setActiveChapterId] = useState<string>("ch-01");
   const [pageIdx, setPageIdx] = useState<number>(0);
   const [layout, setLayout] = useState<ViewLayout>("single");
+
+  useEffect(() => {
+    const applyMode = () => {
+      const m = readUniverseControlMode();
+      setLayout(m === "touch" ? "strip" : "single");
+    };
+    applyMode();
+    window.addEventListener("gf-control-mode-change", applyMode);
+    return () => window.removeEventListener("gf-control-mode-change", applyMode);
+  }, []);
   const [rtl, setRtl] = useState<boolean>(true); // Classic Japanese manga Right-to-Left default for spreads
   const [fitMode, setFitMode] = useState<"height" | "width">("height");
   const [paperBorder, setPaperBorder] = useState<boolean>(true);
@@ -303,6 +314,7 @@ export function OldSchoolReader() {
 
           {/* Reader Mode & Upload Tools */}
           <div className="flex flex-wrap items-center gap-1.5">
+            <NexusSwitcherButton currentSiteId="manga" />
             <div className="flex rounded bg-zinc-900 border border-zinc-700 p-0.5 text-[11px]">
               <button
                 onClick={() => setLayout("single")}
