@@ -23,6 +23,7 @@ import { OST_TRACKS } from "@/data/universe";
 import { GlimmerFallCrest } from "./FactionSymbols";
 import { FeaturedCardsTray } from "./FeaturedCardsTray";
 import { useOst } from "./OstContext";
+import { recordMangaChapter1Read } from "@/lib/glimmerPass";
 import { NexusSwitcherButton, readUniverseControlMode } from "./GlimmerFallLanding";
 
 type ViewLayout = "single" | "spread" | "strip";
@@ -144,7 +145,13 @@ export function OldSchoolReader() {
         img.src = next.url;
       }
     }
-  }, [activeChapter, pageIdx, pages, totalPages]);
+    const isChapterOne =
+      chapters.length > 0 &&
+      (activeChapter.id === chapters[0].id || /(^|[^0-9])0?1($|[^0-9])/.test(activeChapter.id));
+    if (isChapterOne && totalPages > 0 && pageIdx >= totalPages - 1) {
+      recordMangaChapter1Read(activeChapter.id, totalPages);
+    }
+  }, [activeChapter, chapters, pageIdx, pages, totalPages]);
 
   const stepAmount = layout === "spread" ? 2 : 1;
 
