@@ -3,7 +3,6 @@ import "./globals.css";
 import { OstProvider } from "@/components/OstContext";
 import { GlimmerPassWidget } from "@/components/GlimmerPassWidget";
 import { FirebaseAuthProvider } from "@/lib/firebase";
-import { FirebaseAuthModal } from "@/components/FirebaseAuthModal";
 
 export const metadata: Metadata = {
   title: "GlimmerFall — The Fractured Nexus | Universe, Manga & OST",
@@ -23,7 +22,7 @@ export default function RootLayout({
           <OstProvider>
           {children}
           <GlimmerPassWidget />
-                  <FirebaseAuthModal />
+                  
           </OstProvider>
         </FirebaseAuthProvider>
       </body>
